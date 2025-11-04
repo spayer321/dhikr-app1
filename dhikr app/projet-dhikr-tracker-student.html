@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dhikr Tracker - Student Project</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --white: #ffffff;
+            --bg-black: #0a0a0a;
+            --black: #1a1a1a;
+            --yellow: #fbbf24;
+            --blue: #3b82f6;
+            --grey: #6b7280;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0a4a3a 0%, #0a2a3a 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 20px;
+        }
+
+        /* Left Panel - Instructions */
+        .instructions-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .project-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #10b981;
+        }
+
+        .project-icon {
+            font-size: 64px;
+            margin-bottom: 10px;
+        }
+
+        .project-header h1 {
+            color: var(--bg-black);
+            font-size: 32px;
+            margin: 10px 0;
+        }
+
+        .project-header p {
+            color: var(--grey);
+            font-size: 16px;
+        }
+
+        .hadith-box {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border-left: 4px solid #10b981;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-style: italic;
+            color: #065f46;
+        }
+
+        .step {
+            background: #f9fafb;
+            border-left: 4px solid var(--blue);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .step.completed {
+            border-left-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .step.active {
+            border-left-color: #10b981;
+            background: #f0fdf4;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .step-number {
+            background: var(--blue);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .step.completed .step-number {
+            background: #10b981;
+        }
+
+        .step.active .step-number {
+            background: #10b981;
+            color: white;
+        }
+
+        .step h3 {
+            color: var(--bg-black);
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .step-description {
+            color: var(--grey);
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .step-hints {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .step-hints h4 {
+            color: #10b981;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .step-hints ul {
+            margin-left: 20px;
+            color: var(--grey);
+            font-size: 14px;
+        }
+
+        .step-hints li {
+            margin: 5px 0;
+        }
+
+        .step-status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .step-status.success {
+            background: #10b981;
+            color: white;
+        }
+
+        .step-status.error {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Right Panel - Workspace */
+        .workspace-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .preview-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .preview-section h2 {
+            color: var(--bg-black);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dhikr-display {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border: 2px solid #10b981;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .dhikr-item {
+            background: white;
+            border-left: 4px solid #10b981;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dhikr-name {
+            font-weight: 600;
+            color: var(--bg-black);
+            font-size: 18px;
+        }
+
+        .dhikr-count {
+            background: #10b981;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--bg-black) 0%, #1a1a1a 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #10b981;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: var(--grey);
+            font-size: 14px;
+        }
+
+        .btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .progress-bar-container {
+            background: #e5e7eb;
+            height: 8px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #10b981, #059669);
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: var(--grey);
+            font-size: 14px;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        /* Success Modal */
+        .success-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .success-modal.show {
+            display: flex;
+        }
+
+        .success-content {
+            background: white;
+            border-radius: 20px;
+            padding: 50px;
+            text-align: center;
+            max-width: 700px;
+            animation: modalSlideIn 0.5s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        @media screen and (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .instructions-panel {
+                max-height: none;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Panel: Instructions -->
+        <div class="instructions-panel">
+            <div class="project-header">
+                <div class="project-icon">📿</div>
+                <h1>Dhikr Tracker</h1>
+                <p>Master Arrays & Review All Concepts</p>
+            </div>
+
+            <div class="hadith-box">
+                "Whoever says SubhanAllah wa bihamdihi 100 times a day, his sins will be forgiven even if they are like the foam of the sea." - Sahih Bukhari
+            </div>
+
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+            <p class="progress-text"><span id="progressText">0 / 20</span> Steps Completed</p>
+
+            <!-- PHASE 1: BASICS -->
+            <h2 style="color: #10b981; margin: 30px 0 20px 0;">Phase 1: Array Basics</h2>
+
+            <!-- Step 1 -->
+            <div class="step active" id="step1">
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <h3>Create Morning Adhkar Array</h3>
+                </div>
+                <div class="step-description">
+                    Create an array with 3 morning adhkar: "SubhanAllah", "Alhamdulillah", "Allahu Akbar"
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Use square brackets <code>[]</code></li>
+                        <li>Separate strings with commas</li>
+                        <li>Example: <code>["dhikr1", "dhikr2"]</code></li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status1"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(1)">
+                    🧪 Test Step 1
+                </button>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="step" id="step2">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <h3>Count Total Adhkar</h3>
+                </div>
+                <div class="step-description">
+                    Return the total number of adhkar in the array using .length property
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Use the <code>.length</code> property</li>
+                        <li>Example: <code>array.length</code></li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status2"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(2)">
+                    🧪 Test Step 2
+                </button>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="step" id="step3">
+                <div class="step-header">
+                    <div class="step-number">3</div>
+                    <h3>Get First and Last Dhikr</h3>
+                </div>
+                <div class="step-description">
+                    Return the first and last dhikr from the array using indexing
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>First element: <code>array[0]</code></li>
+                        <li>Last element: <code>array[array.length - 1]</code></li>
+                        <li>Return both as an array</li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status3"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(3)">
+                    🧪 Test Step 3
+                </button>
+            </div>
+
+            <!-- PHASE 2: CRUD -->
+            <h2 style="color: #10b981; margin: 30px 0 20px 0;">Phase 2: CRUD Operations</h2>
+
+            <!-- Step 4 -->
+            <div class="step" id="step4">
+                <div class="step-header">
+                    <div class="step-number">4</div>
+                    <h3>Add Evening Dhikr</h3>
+                </div>
+                <div class="step-description">
+                    Add "Astaghfirullah" to the END of the array using push()
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Use <code>.push()</code> method</li>
+                        <li>Adds element to the end</li>
+                        <li>Return the modified array</li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status4"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(4)">
+                    🧪 Test Step 4
+                </button>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="step" id="step5">
+                <div class="step-header">
+                    <div class="step-number">5</div>
+                    <h3>Add Urgent Dhikr First</h3>
+                </div>
+                <div class="step-description">
+                    Add "La ilaha illa Allah" to the BEGINNING using unshift()
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Use <code>.unshift()</code> method</li>
+                        <li>Adds element to the beginning</li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status5"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(5)">
+                    🧪 Test Step 5
+                </button>
+            </div>
+
+            <!-- Step 6 -->
+            <div class="step" id="step6">
+                <div class="step-header">
+                    <div class="step-number">6</div>
+                    <h3>Remove Completed Dhikr</h3>
+                </div>
+                <div class="step-description">
+                    Remove and return the first dhikr using shift()
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Use <code>.shift()</code> method</li>
+                        <li>Removes first element</li>
+                        <li>Returns the removed element</li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status6"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(6)">
+                    🧪 Test Step 6
+                </button>
+            </div>
+
+            <!-- Step 7 -->
+            <div class="step" id="step7">
+                <div class="step-header">
+                    <div class="step-number">7</div>
+                    <h3>Check if Dhikr Exists</h3>
+                </div>
+                <div class="step-description">
+                    Check if "SubhanAllah" is in the array using includes()
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Use <code>.includes()</code> method</li>
+                        <li>Returns true or false</li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status7"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(7)">
+                    🧪 Test Step 7
+                </button>
+            </div>
+
+            <!-- PHASE 3: ARRAYS + STRINGS -->
+            <h2 style="color: #10b981; margin: 30px 0 20px 0;">Phase 3: Arrays + Strings</h2>
+
+            <!-- Step 8 -->
+            <div class="step" id="step8">
+                <div class="step-header">
+                    <div class="step-number">8</div>
+                    <h3>Create Adhkar List String</h3>
+                </div>
+                <div class="step-description">
+                    Join all adhkar with " | " separator to create: "SubhanAllah | Alhamdulillah | Allahu Akbar"
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Use <code>.join()</code> method</li>
+                        <li>Pass separator as parameter</li>
+                        <li>Example: <code>array.join(" | ")</code></li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status8"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(8)">
+                    🧪 Test Step 8
+                </button>
+            </div>
+
+            <!-- Step 9 -->
+            <div class="step" id="step9">
+                <div class="step-header">
+                    <div class="step-number">9</div>
+                    <h3>Normalize Dhikr Names</h3>
+                </div>
+                <div class="step-description">
+                    Convert the first dhikr to lowercase for database storage
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Access first element with <code>[0]</code></li>
+                        <li>Use <code>.toLowerCase()</code></li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status9"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(9)">
+                    🧪 Test Step 9
+                </button>
+            </div>
+
+            <!-- Step 10 -->
+            <div class="step" id="step10">
+                <div class="step-header">
+                    <div class="step-number">10</div>
+                    <h3>Extract Priority Adhkar</h3>
+                </div>
+                <div class="step-description">
+                    Get the first 3 adhkar using slice() for priority tracking
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Use <code>.slice(0, 3)</code></li>
+                        <li>Does NOT modify original array</li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status10"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(10)">
+                    🧪 Test Step 10
+                </button>
+            </div>
+
+            <!-- PHASE 4: ARRAYS + NUMBERS -->
+            <h2 style="color: #10b981; margin: 30px 0 20px 0;">Phase 4: Arrays + Numbers (Counting)</h2>
+
+            <!-- Step 11 -->
+            <div class="step" id="step11">
+                <div class="step-header">
+                    <div class="step-number">11</div>
+                    <h3>Create Repetitions Array</h3>
+                </div>
+                <div class="step-description">
+                    Create an array [33, 33, 33] for Tasbih after salat repetitions
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Create array with numbers: <code>[33, 33, 33]</code></li>
+                        <li>Each corresponds to one dhikr</li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status11"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(11)">
+                    🧪 Test Step 11
+                </button>
+            </div>
+
+            <!-- Step 12 -->
+            <div class="step" id="step12">
+                <div class="step-header">
+                    <div class="step-number">12</div>
+                    <h3>Calculate Total Recitations</h3>
+                </div>
+                <div class="step-description">
+                    Add all repetitions to get total adhkar recited (should be 99 for [33, 33, 33])
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Use a simple loop or manual addition</li>
+                        <li>Add: <code>counts[0] + counts[1] + counts[2]</code></li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status12"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(12)">
+                    🧪 Test Step 12
+                </button>
+            </div>
+
+            <!-- Step 13 -->
+            <div class="step" id="step13">
+                <div class="step-header">
+                    <div class="step-number">13</div>
+                    <h3>Find Most Recited Dhikr</h3>
+                </div>
+                <div class="step-description">
+                    Find the index of the dhikr with highest count using if/else comparisons
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Compare counts with if/else</li>
+                        <li>Track index of maximum</li>
+                        <li>Return the index (0, 1, or 2)</li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status13"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(13)">
+                    🧪 Test Step 13
+                </button>
+            </div>
+
+            <!-- Step 14 -->
+            <div class="step" id="step14">
+                <div class="step-header">
+                    <div class="step-number">14</div>
+                    <h3>Count High-Frequency Adhkar</h3>
+                </div>
+                <div class="step-description">
+                    Count how many adhkar have >= 30 repetitions
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Use a counter variable</li>
+                        <li>Check each count with if statement</li>
+                        <li>Increment counter if >= 30</li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status14"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(14)">
+                    🧪 Test Step 14
+                </button>
+            </div>
+
+            <!-- PHASE 5: ARRAYS + BOOLEANS -->
+            <h2 style="color: #10b981; margin: 30px 0 20px 0;">Phase 5: Arrays + Booleans (Tracking)</h2>
+
+            <!-- Step 15 -->
+            <div class="step" id="step15">
+                <div class="step-header">
+                    <div class="step-number">15</div>
+                    <h3>Create Completion Status</h3>
+                </div>
+                <div class="step-description">
+                    Create boolean array [true, false, true] to track completed adhkar
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Use boolean values: <code>[true, false, true]</code></li>
+                        <li>Corresponds to each dhikr's status</li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status15"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(15)">
+                    🧪 Test Step 15
+                </button>
+            </div>
+
+            <!-- Step 16 -->
+            <div class="step" id="step16">
+                <div class="step-header">
+                    <div class="step-number">16</div>
+                    <h3>Count Completed Adhkar</h3>
+                </div>
+                <div class="step-description">
+                    Count how many adhkar are completed (count the true values)
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Use counter variable</li>
+                        <li>Loop through and check: <code>if (completed[i] === true)</code></li>
+                        <li>Increment counter</li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status16"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(16)">
+                    🧪 Test Step 16
+                </button>
+            </div>
+
+            <!-- Step 17 -->
+            <div class="step" id="step17">
+                <div class="step-header">
+                    <div class="step-number">17</div>
+                    <h3>Check All Completed</h3>
+                </div>
+                <div class="step-description">
+                    Return true ONLY if ALL adhkar are completed (all true)
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Use && operator</li>
+                        <li><code>completed[0] && completed[1] && completed[2]</code></li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status17"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(17)">
+                    🧪 Test Step 17
+                </button>
+            </div>
+
+            <!-- PHASE 6: INTEGRATION -->
+            <h2 style="color: #10b981; margin: 30px 0 20px 0;">Phase 6: Final Integration</h2>
+
+            <!-- Step 18 -->
+            <div class="step" id="step18">
+                <div class="step-header">
+                    <div class="step-number">18</div>
+                    <h3>Display Dhikr Info</h3>
+                </div>
+                <div class="step-description">
+                    Create formatted string: "SubhanAllah ✅ 33x 🎯 Goal Met"
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Combine dhikr name + count + status</li>
+                        <li>Use template literals or concatenation</li>
+                        <li>Check if count >= 30 for "Goal Met"</li>
+                        <li>Check if completed[i] for ✅</li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status18"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(18)">
+                    🧪 Test Step 18
+                </button>
+            </div>
+
+            <!-- Step 19 -->
+            <div class="step" id="step19">
+                <div class="step-header">
+                    <div class="step-number">19</div>
+                    <h3>Filter By Goal</h3>
+                </div>
+                <div class="step-description">
+                    Return array of adhkar that have >= minCount repetitions
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Create new empty array: <code>let result = []</code></li>
+                        <li>Loop through counts</li>
+                        <li>If count >= minCount, push dhikr to result</li>
+                        <li>Return result array</li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status19"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(19)">
+                    🧪 Test Step 19
+                </button>
+            </div>
+
+            <!-- Step 20 -->
+            <div class="step" id="step20">
+                <div class="step-header">
+                    <div class="step-number">20</div>
+                    <h3>Calculate Daily Progress</h3>
+                </div>
+                <div class="step-description">
+                    Return percentage of adhkar completed (completed count / total * 100)
+                </div>
+                <div class="step-hints">
+                    <h4>💡 Hints:</h4>
+                    <ul>
+                        <li>Count completed adhkar (from step 16)</li>
+                        <li>Divide by total length</li>
+                        <li>Multiply by 100</li>
+                        <li>Return the percentage</li>
+                    </ul>
+                </div>
+                <div class="step-status" id="status20"></div>
+                <button class="btn" style="margin-top: 10px; background: var(--blue);" onclick="testStep(20)">
+                    🧪 Test Step 20
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Panel: Workspace -->
+        <div class="workspace-panel">
+            <!-- Preview Section -->
+            <div class="preview-section">
+                <h2>📊 Dhikr Tracker Dashboard</h2>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Adhkar</div>
+                        <div class="stat-number" id="totalAdhkar">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Recitations</div>
+                        <div class="stat-number" id="totalRecitations">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Completed</div>
+                        <div class="stat-number" id="completedCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Progress</div>
+                        <div class="stat-number" id="progressPercent">0%</div>
+                    </div>
+                </div>
+
+                <div class="dhikr-display" id="dhikrDisplay">
+                    <h3 style="color: #065f46; margin-bottom: 15px;">Your Adhkar</h3>
+                    <p style="color: var(--grey);">Complete the steps to see your adhkar here...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="success-modal" id="successModal">
+        <div class="success-content">
+            <div class="success-icon">🎉</div>
+            <h2>Masha'Allah!</h2>
+            <p>You've completed the Dhikr Tracker project!</p>
+            <div style="background: #ecfdf5; padding: 25px; border-radius: 12px; margin: 25px 0;">
+                <h3 style="color: #065f46; margin-bottom: 15px;">What you mastered:</h3>
+                <div style="text-align: left; color: var(--grey);">
+                    <p>✅ Arrays declaration and indexing</p>
+                    <p>✅ CRUD operations (push, pop, shift, unshift)</p>
+                    <p>✅ Array methods (includes, join, slice)</p>
+                    <p>✅ Combining arrays with strings, numbers, booleans</p>
+                    <p>✅ Conditional logic with array data</p>
+                    <p>✅ Building a real Islamic app!</p>
+                </div>
+            </div>
+            <button class="btn" onclick="window.location.reload()">
+                🔄 Try Again
+            </button>
+        </div>
+    </div>
+
+    <!-- Link to external JavaScript file -->
+    <script src="projet-dhikr-tracker.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"version":"2024.11.0","token":"3f1b5e350ada439e8802ebfb03fd5861","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
